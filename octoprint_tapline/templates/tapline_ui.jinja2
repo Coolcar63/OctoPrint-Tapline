@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>Tapline</title>
+    <link rel="stylesheet" href="{{ url_for('plugin.tapline.static', filename='css/tapline.css') }}">
+    <style>:root { --accent: {{ tapline_accent }}; }</style>
+</head>
+<body class="theme-{{ tapline_theme }}{% if request.args.get('kiosk') %} kiosk{% endif %} offline">
+
+<header class="tl-header">
+    <h1>Tapline</h1>
+    <span id="tl-state" class="tl-pill">Connecting…</span>
+    <a class="tl-link no-kiosk" href="{{ url_for('index') }}?ui=classic">Classic UI</a>
+</header>
+
+<!-- HOME -->
+<section class="view active" id="view-home">
+    <div class="tl-grid">
+        <div class="tl-card tl-wide">
+            <h4>Job</h4>
+            <div class="tl-bar"><div id="tl-bar-fill" class="tl-bar-fill"></div></div>
+            <div class="tl-row"><span id="tl-progress">0%</span><span id="tl-file">–</span><span id="tl-eta">–</span></div>
+        </div>
+        <div class="tl-card"><h4>Hotend</h4><div class="tl-big"><span id="tl-hotend">–</span><small id="tl-hotend-t"></small></div></div>
+        <div class="tl-card"><h4>Bed</h4><div class="tl-big"><span id="tl-bed">–</span><small id="tl-bed-t"></small></div></div>
+    </div>
+    <div class="tl-actions">
+        <button id="btn-pause" class="btn needs-job" data-act="pause">Pause</button>
+        <button id="btn-cancel" class="btn danger needs-job" data-act="cancel">Cancel</button>
+    </div>
+</section>
+
+<!-- TEMPERATURE -->
+<section class="view" id="view-temp">
+    <div class="tl-grid">
+        <div class="tl-card">
+            <h4>Hotend target</h4>
+            <div class="stepper" data-kind="tool">
+                <button data-d="-10">−10</button><button data-d="-5">−5</button>
+                <b id="pend-tool">0</b>
+                <button data-d="5">+5</button><button data-d="10">+10</button>
+            </div>
+            <button class="btn needs-printer" data-act="set-tool">Set hotend</button>
+        </div>
+        <div class="tl-card">
+            <h4>Bed target</h4>
+            <div class="stepper" data-kind="bed">
+                <button data-d="-10">−10</button><button data-d="-5">−5</button>
+                <b id="pend-bed">0</b>
+                <button data-d="5">+5</button><button data-d="10">+10</button>
+            </div>
+            <button class="btn needs-printer" data-act="set-bed">Set bed</button>
+        </div>
+        <div class="tl-card tl-wide">
+            <h4>Presets</h4>
+            <div class="chips" id="presets"></div>
+            <button class="btn danger needs-printer" data-act="cooldown">Cool down</button>
+        </div>
+    </div>
+</section>
+
+<!-- MOVE -->
+<section class="view" id="view-move">
+    <div class="tl-grid">
+        <div class="tl-card pad">
+            <h4>X / Y</h4>
+            <div class="jog">
+                <span></span><button class="needs-idle" data-jog="y:+">Y+</button><span></span>
+                <button class="needs-idle" data-jog="x:-">X−</button>
+                <button class="needs-idle" data-home="x,y">⌂</button>
+                <button class="needs-idle" data-jog="x:+">X+</button>
+                <span></span><button class="needs-idle" data-jog="y:-">Y−</button><span></span>
+            </div>
+        </div>
+        <div class="tl-card pad">
+            <h4>Z</h4>
+            <div class="jog col">
+                <button class="needs-idle" data-jog="z:+">Z+</button>
+                <button class="needs-idle" data-home="z">⌂</button>
+                <button class="needs-idle" data-jog="z:-">Z−</button>
+            </div>
+        </div>
+        <div class="tl-card">
+            <h4>Step (mm)</h4>
+            <div class="chips" id="steps">
+                <button data-step="0.1">0.1</button><button data-step="1">1</button>
+                <button data-step="10" class="on">10</button><button data-step="50">50</button>
+            </div>
+            <h4>Extruder</h4>
+            <div class="chips">
+                <button class="needs-idle" data-ext="-5">Retract</button>
+                <button class="needs-idle" data-ext="5">Extrude</button>
+            </div>
+            <button class="btn needs-idle" data-home="x,y,z">Home all</button>
+        </div>
+    </div>
+</section>
+
+<!-- FILES -->
+<section class="view" id="view-files">
+    <ul id="file-list" class="files"></ul>
+</section>
+
+<nav class="tabbar">
+    <button class="on" data-view="home">Home</button>
+    <button data-view="temp">Temp</button>
+    <button data-view="move">Move</button>
+    <button data-view="files">Files</button>
+</nav>
+
+<div id="modal" class="modal" hidden>
+    <div class="modal-box">
+        <p id="modal-text"></p>
+        <div class="modal-actions">
+            <button id="modal-no" class="btn">No</button>
+            <button id="modal-yes" class="btn danger">Yes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    var BASEURL = "{{ url_for('index') }}";
+    var API_BASEURL = BASEURL + "api/";
+    var TAPLINE_PRESETS = {{ tapline_presets|tojson }};
+</script>
+{% assets "js_libs" %}<script src="{{ ASSET_URL }}"></script>{% endassets %}
+{% assets "js_client" %}<script src="{{ ASSET_URL }}"></script>{% endassets %}
+<script src="{{ url_for('plugin.tapline.static', filename='js/tapline.js') }}"></script>
+</body>
+</html>

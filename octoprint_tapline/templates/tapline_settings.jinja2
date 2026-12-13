@@ -1,0 +1,25 @@
+<form class="form-horizontal">
+    <div class="control-group">
+        <label class="control-label">Theme</label>
+        <div class="controls">
+            <select data-bind="value: settings.settings.plugins.tapline.theme">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+            </select>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label">Accent colour</label>
+        <div class="controls">
+            <input type="text" data-bind="value: settings.settings.plugins.tapline.accent">
+        </div>
+    </div>
+    <div class="control-group">
+        <div class="controls">
+            <label class="checkbox">
+                <input type="checkbox" data-bind="checked: settings.settings.plugins.tapline.make_default">
+                Use Tapline as the default UI (add <code>?ui=classic</code> to get the stock UI)
+            </label>
+        </div>
+    </div>
+</form>
