@@ -41,7 +41,7 @@ class TaplinePlugin(
                 tapline_presets=self._settings.get(["presets"]),
             )
         )
-        return flask.make_response(flask.render_template("tapline_ui.jinja2", **render_kwargs))
+        return flask.make_response(flask.render_template("plugin_tapline/tapline_ui.jinja2", **render_kwargs))
 
     # --- Templates (settings pane + navbar link back to Tapline) ---
     def get_template_configs(self):
@@ -49,6 +49,12 @@ class TaplinePlugin(
             {"type": "settings", "template": "tapline_settings.jinja2", "custom_bindings": False},
             {"type": "navbar", "template": "tapline_navbar.jinja2", "custom_bindings": False},
         ]
+
+    def is_template_autoescaped(self):
+        return True
+
+    def is_api_protected(self):
+        return True
 
     # --- API (GET /api/plugin/tapline) ---
     def on_api_get(self, request):
